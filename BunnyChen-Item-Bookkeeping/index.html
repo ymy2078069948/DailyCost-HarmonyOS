@@ -51,25 +51,39 @@
     <a href="#page-home" class="skip-link" data-i18n="nav.skip_to_main">跳到主要内容</a>
     <!-- 导航栏 -->
     <nav id="nav-bar">
-      <a class="nav-brand" href="https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost" target="_blank" rel="noopener" title="GitHub 仓库">
+      <a class="nav-brand" href="https://github.com/ymy2078069948/DailyCost-HarmonyOS" target="_blank" rel="noopener" title="GitHub 仓库">
         <img class="nav-brand-logo" src="/src/assets/logo-32.png" alt="Logo" width="24" height="24" />
         <span data-i18n="nav.brand">日耗仓</span>
       </a>
       <div class="nav-right">
         <div class="nav-tabs">
-          <button class="nav-tab active" data-tab="home">🏠<span class="nav-label" data-i18n="nav.home"> 主页</span></button>
-          <button class="nav-tab" data-tab="analytics">📊<span class="nav-label" data-i18n="nav.analytics"> 分析</span></button>
-          <button class="nav-tab" data-tab="settings">⚙️<span class="nav-label" data-i18n="nav.settings"> 设置</span></button>
+          <div class="nav-active-pill" id="nav-active-pill" aria-hidden="true"></div>
+          <button class="nav-tab active" data-tab="ledger"><span class="nav-icon">📅</span><span class="nav-label">日历</span></button>
+          <button class="nav-tab" data-tab="overview"><span class="nav-icon">🎫</span><span class="nav-label">概览</span></button>
+          <button class="nav-tab" data-tab="analytics"><span class="nav-icon">📊</span><span class="nav-label" data-i18n="nav.analytics">分析</span></button>
+          <button class="nav-tab" data-tab="settings"><span class="nav-icon">⚙️</span><span class="nav-label" data-i18n="nav.settings">设置</span></button>
         </div>
-        <button id="btn-theme" class="btn-icon" data-i18n-title="nav.theme" title="切换主题">🌓</button>
-        <button id="btn-share" class="btn-icon" data-i18n-title="share.fab" title="分享资产墙" aria-label="分享资产墙">
-          <span class="btn-icon-svg" aria-hidden="true"></span>
-        </button>
+        <div class="nav-actions">
+          <button id="btn-theme" class="btn-icon" data-i18n-title="nav.theme" title="切换主题">🌓</button>
+          <button id="btn-share" class="btn-icon" data-i18n-title="share.fab" title="分享资产墙" aria-label="分享资产墙">
+            <span class="btn-icon-svg" aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
     </nav>
 
-    <!-- 主页 -->
-    <div id="page-home" class="page active">
+    <!-- Tab 1 默认主页：图一风格图标月历 & 票根账单 -->
+    <div id="page-ledger" class="page active">
+      <div id="ledger-root" class="ledger-container"></div>
+    </div>
+
+    <!-- Tab 2 概览页：图三风格大扇形票根轮播 + 可拖动时间刻度尺 + 钱包卡 -->
+    <div id="page-overview" class="page">
+      <div id="overview-root" class="ledger-container"></div>
+    </div>
+
+    <!-- 原物品日耗资产仓（隐藏保留，供内部模块兼容） -->
+    <div id="page-home" class="page">
       <!-- 统计栏 -->
       <div id="stats-bar">
         <div class="stat-card">
@@ -191,14 +205,10 @@
             <option value="₹">₹ (INR)</option>
           </select>
         </div>
-        <div class="setting-row">
+        <div class="setting-row" style="display:none">
           <span class="setting-label" data-i18n="settings.color_theme">配色方案</span>
           <select id="select-color-theme">
             <option value="matcha" data-i18n="color_theme.matcha">🍵 抹茶绿</option>
-            <option value="sky" data-i18n="color_theme.sky">☁️ 天之蓝</option>
-            <option value="berry" data-i18n="color_theme.berry">🫐 莓之紫</option>
-            <option value="peach" data-i18n="color_theme.peach">🍑 桃之粉</option>
-            <option value="tangerine" data-i18n="color_theme.tangerine">🍊 橘之橙</option>
           </select>
         </div>
         <div class="setting-row">
@@ -292,16 +302,36 @@
         </div>
       </div>
 
-      <div class="settings-section">
+      <div class="settings-section" id="webdav-sync-section">
         <div class="section-head">
-          <h2>🗄️ <span data-i18n="settings.backup_restore">备份与恢复</span></h2>
-          <a class="section-guide-link" href="https://bunnychen.top/BunnyChen-DailyCost/data-management/" target="_blank" rel="noopener" data-i18n="settings.view_tutorial">📖 查看教程 →</a>
+          <h2>☁️ <span>云同步与本地备份</span></h2>
+          <span class="webdav-last-sync" id="webdav-last-sync">尚未同步</span>
         </div>
-        <p class="section-desc" data-i18n="settings.backup_restore_desc">导出或导入完整的 SQLite 存档文件，用于备份和恢复所有数据</p>
+        <p class="section-desc">支持 WebDAV 网盘多端双向无损合并（坚果云 / Alist / Nextcloud），以及本机存档导出与恢复</p>
+        <div class="webdav-presets">
+          <button type="button" class="btn btn-sm btn-ghost webdav-preset-btn" data-provider="坚果云" data-url="https://dav.jianguoyun.com/dav/DailyCostVault/">坚果云</button>
+          <button type="button" class="btn btn-sm btn-ghost webdav-preset-btn" data-provider="Alist" data-url="http://192.168.1.2:5244/dav/DailyCostVault/">Alist</button>
+          <button type="button" class="btn btn-sm btn-ghost webdav-preset-btn" data-provider="Nextcloud" data-url="https://your-domain/remote.php/dav/files/user/DailyCostVault/">Nextcloud</button>
+        </div>
+        <div class="webdav-form">
+          <input type="url" id="webdav-url" class="webdav-input" placeholder="WebDAV 文件夹地址（如 https://dav.jianguoyun.com/dav/DailyCostVault/）" />
+          <div class="webdav-row">
+            <input type="text" id="webdav-user" class="webdav-input" placeholder="网盘账号 / 邮箱" />
+            <input type="password" id="webdav-pass" class="webdav-input" placeholder="应用专用密码" />
+          </div>
+        </div>
+        <div class="db-actions" style="margin-top:10px">
+          <button id="btn-webdav-sync" class="btn btn-primary">☁️ 立即网盘双向同步</button>
+          <button id="btn-webdav-test" class="btn btn-secondary">🔗 测试网盘连接</button>
+        </div>
+        <div id="webdav-status" class="import-status"></div>
+
+        <hr class="settings-divider" />
+        <p class="section-hint" style="margin: 8px 0">本地离线备份与日志（不经过网络，直接保存到手机文件管理器）</p>
         <div class="db-actions">
-          <button id="btn-export-db" class="btn btn-primary">📤 <span data-i18n="settings.export_db">导出存档</span></button>
-          <button id="btn-import-db" class="btn btn-secondary">📥 <span data-i18n="settings.import_db">导入存档</span></button>
-          <button id="btn-export-log" class="btn btn-secondary">📃 <span data-i18n="settings.export_log">导出日志</span></button>
+          <button id="btn-export-db" class="btn btn-secondary">📤 <span data-i18n="settings.export_db">导出本地存档</span></button>
+          <button id="btn-import-db" class="btn btn-secondary">📥 <span data-i18n="settings.import_db">导入本地存档</span></button>
+          <button id="btn-export-log" class="btn btn-ghost">📃 <span data-i18n="settings.export_log">导出日志</span></button>
         </div>
         <p class="db-path-hint"><span data-i18n="settings.db_path">存档位置：</span><code id="db-path-text">—</code></p>
         <p class="db-path-hint"><span data-i18n="settings.log_path">日志位置：</span><code id="log-path-text">—</code></p>

@@ -12,6 +12,7 @@ import type { MonthlySpending, PlatformSummary, CategorySummary, OrderItem, Bill
 import { onDataChange } from './data-events';
 import { showItemModal } from './ui-modal';
 import { fetchItems, fetchBillAnalytics, fetchIncomeRecordsByPeer } from './data';
+import { getLedgerAsOrderItems, openLedgerTxEditor } from './ui-ledger';
 
 Chart.register(...registerables);
 
@@ -95,9 +96,11 @@ let _analyticsLoadSeq = 0; // 加载序号：批量导入多次触发时，过�
 async function loadAnalytics(): Promise<void> {
   const seq = ++_analyticsLoadSeq;
   try {
-    // 拉取全量非归档物品（桌面/浏览器统一数据源）
-    const items = await fetchItems();
+    // 拉取全量非归档物品 + 实时同步账单页（日历/概览）中的支出票根
+    const dbItems = await fetchItems();
     if (seq !== _analyticsLoadSeq) return;
+    const ledgerItems = getLedgerAsOrderItems();
+    const items = [...ledgerItems, ...dbItems];
     _monthlyItems = items;
 
     // 平台筛选若已无对应数据则重置为「全部」
@@ -532,7 +535,11 @@ function showMonthlyDrilldown(month: string): void {
       const id = parseInt((el as HTMLElement).dataset.id!);
       const item = _monthlyItems.find(i => i.id === id);
       if (item) {
-        showItemModal(item);
+        if (item.import_batch === 'ledger_sync') {
+          openLedgerTxEditor(item.order_id);
+        } else {
+          showItemModal(item);
+        }
       }
     });
   });

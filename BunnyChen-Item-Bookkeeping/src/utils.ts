@@ -49,7 +49,7 @@ const UPDATER_RETRY_DELAY_MS = 1_000;
  */
 export async function fetchLatestVersion(currentVersion?: string): Promise<LatestReleaseInfo | null> {
   const res = await fetch(
-    "https://api.github.com/repos/Lizhenghe-Chen/BunnyChen-DailyCost/releases?per_page=20",
+    "https://api.github.com/repos/ymy2078069948/DailyCost-HarmonyOS/releases?per_page=20",
     { headers: { Accept: "application/vnd.github+json" } }
   );
   // GitHub API 未认证限流（60 次/小时/IP）返回 403：视为暂时无法验证，按「已是最新」处理（自恢复）
@@ -58,15 +58,15 @@ export async function fetchLatestVersion(currentVersion?: string): Promise<Lates
   if (!res.ok) throw new Error(`GitHub API returned ${res.status}`);
   const releases: GithubRelease[] = await res.json();
 
-  // 按创建时间降序，取第一个匹配 vX.Y.Z 的版本 tag
-  const latestRelease = releases.find((r) => /^v\d+\.\d+\.\d+$/.test(r.tag_name));
+  // 按创建时间降序，取第一个匹配 vX.Y.Z（支持 v1.0.0-dc1.1.5 双版本后缀）的版本 tag
+  const latestRelease = releases.find((r) => /^v\d+\.\d+\.\d+(?:[-+].+)?$/.test(r.tag_name));
   if (!latestRelease) return null;
 
   const remoteTag: string = latestRelease.tag_name;
   const releaseUrl: string = latestRelease.html_url;
 
-  const cur = (currentVersion ?? "0").replace(/^v/, "");
-  const remote = remoteTag.replace(/^v/, "");
+  const cur = (currentVersion ?? "0").replace(/^v/, "").split(/[-+]/)[0];
+  const remote = remoteTag.replace(/^v/, "").split(/[-+]/)[0];
   const curParts = cur.split(".").map(Number);
   const remoteParts = remote.split(".").map(Number);
   for (let i = 0; i < Math.max(curParts.length, remoteParts.length); i++) {

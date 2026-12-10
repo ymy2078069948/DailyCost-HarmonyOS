@@ -10,6 +10,8 @@ import { setPrecision, setCurrency, checkForUpdates, renderAutoUpdateStatus, sho
 import { initNavigation, loadItems } from './ui-home';
 import { showAddItemModal } from './ui-modal';
 import { initAnalytics } from './ui-analytics';
+import { initLedger } from './ui-ledger';
+import { initWebDavSync } from './ui-webdav';
 import { notifyDataChanged } from './data-events';
 
 // ── iOS WKWebView 安全区兜底 ────────────────────────────
@@ -108,8 +110,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   // 初始化
   initTheme();
   initNavigation();
+  initLedger();
   const { initSettings } = await import('./ui-settings');
   await initSettings();
+  initWebDavSync();
   initAnalytics();
   const { initShare } = await import('./ui-share');
   initShare();
@@ -121,15 +125,16 @@ window.addEventListener('DOMContentLoaded', async () => {
   // 回到顶部按钮
   initBackToTop();
 
-  // 版本号（编译时从 package.json 注入）
+  // 双版本号展示：个人鸿蒙版版本号 + 基于原项目 DailyCost Vault 版本号
+  const HM_VERSION = '1.0.0';
   const verEl = document.getElementById('app-version');
-  if (verEl) verEl.textContent = `V${__APP_VERSION__}`;
+  if (verEl) verEl.textContent = `V${HM_VERSION} (基于原版 v${__APP_VERSION__})`;
 
-  // ── 后台检查更新（延时 3 秒，避免影响启动）──
+  // ── 后台检查更新（延时 3 秒，避免影响启动，仅跟随个人 Fork 仓库）──
   setTimeout(async () => {
     try {
       // 双通道检查：桌面端通道 A（updater）权威，A 不可用才回退通道 B（GitHub API）
-      const { update, info, updaterUsable, updaterFailed } = await checkForUpdates(__APP_VERSION__);
+      const { update, info, updaterUsable, updaterFailed } = await checkForUpdates(HM_VERSION);
       if (update) {
         renderAutoUpdateStatus(update);
         showToast(`🆕 发现新版本 ${update.version}，点击「关于」区域自动更新`, 'info');

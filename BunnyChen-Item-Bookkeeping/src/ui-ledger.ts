@@ -4,9 +4,11 @@
  * 2. Tab 2「概览（#overview-root）」：图 3 大扇形延伸至屏幕外的票根轮播 + 可实时拖动时间刻度尺双向跟随 + 彩色钱包卡
  */
 
-import { showToast, escapeHtml } from "./utils";
-import { notifyDataChanged } from "./data-events";
-import type { OrderItem } from "./types";
+import { showToast, escapeHtml, platformLabel, categoryLabel } from "./utils";
+import { notifyDataChanged, onDataChange } from "./data-events";
+import { browserDb } from "./db";
+import { showItemModal } from "./ui-modal";
+import type { OrderItem, IncomeRecord } from "./types";
 
 export const LEDGER_STORAGE_KEY = "dailycost_ledger_v1";
 
@@ -48,6 +50,12 @@ export interface LedgerTx {
   status?: "paid" | "pending";
   timestamp: number;
   updatedAt: number;
+  /** 可选：来自 CSV 导入（browserDb）的实时投影元数据，不写入 dailycost_ledger_v1 */
+  source?: "db_item" | "db_income";
+  dbId?: number;
+  overrideIcon?: string;
+  overrideCatName?: string;
+  overrideAccName?: string;
 }
 
 export interface LedgerState {
@@ -132,9 +140,99 @@ export function saveLedgerState(state: LedgerState): void {
   } catch { /* ignore */ }
 }
 
+let _selfEmitting = false;
+let _lastDbItemCount = 0;
+
 function commitLedgerState(state: LedgerState): void {
   saveLedgerState(state);
-  notifyDataChanged();
+  _selfEmitting = true;
+  try {
+    notifyDataChanged();
+  } finally {
+    _selfEmitting = false;
+  }
+}
+
+function parseOrderTimeMs(raw: string): number {
+  if (!raw) return Date.now();
+  const norm = raw.trim().replace(" ", "T");
+  const t = Date.parse(norm);
+  if (!isNaN(t)) return t;
+  const m = raw.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (m) {
+    return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), 12, 0, 0).getTime();
+  }
+  return Date.now();
+}
+
+function mapPlatformToAccId(platform: string, accounts: LedgerAccount[]): string {
+  const p = (platform || "").toLowerCase();
+  if (p === "wx") return accounts.find((a) => a.type === "wechat")?.id || accounts[0]?.id || "acc_wx";
+  if (p === "alipay") return accounts.find((a) => a.type === "alipay")?.id || accounts[0]?.id || "acc_ali";
+  return accounts.find((a) => a.type === "debit")?.id || accounts[0]?.id || "acc_debit";
+}
+
+/**
+ * 合并手动记账票根与 CSV 导入数据（browserDb items + incomes），
+ * 让「主页（日历）」与「账单（概览）」在导入 CSV 后立即与分析页 100% 同步，且不造成分析页重复统计。
+ */
+function getMergedTransactions(state: LedgerState): LedgerTx[] {
+  const merged: LedgerTx[] = [...state.transactions];
+  const dbItems = browserDb.getItems();
+  for (const item of dbItems) {
+    if (item.archived || !item.total_price || item.total_price <= 0) continue;
+    const ts = parseOrderTimeMs(item.order_time);
+    const platName = platformLabel(item.platform || "");
+    const catName = item.category ? categoryLabel(item.category) : "导入账单";
+    merged.push({
+      id: `db_item_${item.id}`,
+      type: "expense",
+      amountCents: Math.round(item.total_price * 100),
+      accountId: mapPlatformToAccId(item.platform, state.accounts),
+      targetAccountId: "",
+      categoryId: "c_shop",
+      note: item.product_name || item.store_name || platName || "导入账单",
+      status: "paid",
+      timestamp: ts,
+      updatedAt: ts,
+      source: "db_item",
+      dbId: item.id,
+      overrideIcon: item.emoji && !item.emoji.startsWith("custom:") ? item.emoji : "🧾",
+      overrideCatName: catName,
+      overrideAccName: platName || "导入账单"
+    });
+  }
+
+  try {
+    const rawInc = localStorage.getItem("bookkeeping_browser_incomes");
+    if (rawInc) {
+      const incomes = JSON.parse(rawInc) as IncomeRecord[];
+      for (const inc of incomes) {
+        if (!inc.amount || inc.amount <= 0) continue;
+        const ts = parseOrderTimeMs(inc.order_time);
+        const platName = platformLabel(inc.platform || "");
+        merged.push({
+          id: `db_inc_${inc.id}`,
+          type: "income",
+          amountCents: Math.round(inc.amount * 100),
+          accountId: mapPlatformToAccId(inc.platform, state.accounts),
+          targetAccountId: "",
+          categoryId: "i_other",
+          note: inc.peer || inc.income_type || "账单入账",
+          status: "paid",
+          timestamp: ts,
+          updatedAt: ts,
+          source: "db_income",
+          dbId: inc.id,
+          overrideIcon: "💰",
+          overrideCatName: inc.income_type || "入账",
+          overrideAccName: platName || "账单入账"
+        });
+      }
+    }
+  } catch { /* ignore */ }
+
+  return merged;
 }
 
 function formatDateTime(ts: number): string {
@@ -394,7 +492,8 @@ function getAccountCardBg(color: string): string {
 
 export function renderLedgerPage(): void {
   const state = loadLedgerState();
-  const monthTxs = state.transactions
+  const allTxs = getMergedTransactions(state);
+  const monthTxs = allTxs
     .filter((tx) => {
       const d = new Date(tx.timestamp);
       return d.getFullYear() === curYear && d.getMonth() === curMonth;
@@ -455,7 +554,7 @@ function renderCalendarView(
     const d = new Date(tx.timestamp).getDate();
     if (!dayIconMap.has(d)) {
       const cat = state.categories.find((c) => c.id === tx.categoryId);
-      dayIconMap.set(d, cat ? cat.icon : "🧾");
+      dayIconMap.set(d, tx.overrideIcon || (cat ? cat.icon : "🧾"));
     }
   }
 
@@ -557,9 +656,10 @@ function renderOverviewView(
           const d = new Date(tx.timestamp);
           const parts = splitYuanParts(tx.amountCents);
           const tint = PAPER_TINTS[idx % PAPER_TINTS.length];
+          const badgeIcon = tx.overrideIcon || (cat ? cat.icon : "🧾");
           return `
             <div class="tk-fan-card" data-fan-idx="${idx}" data-tx-id="${tx.id}" style="background:${tint}">
-              <div class="tk-fan-badge">${cat ? cat.icon : "🧾"}</div>
+              <div class="tk-fan-badge">${badgeIcon}</div>
               <div class="tk-fan-name">${escapeHtml(tx.note || (cat ? cat.name : "账单"))}</div>
               <div class="tk-fan-date">${d.getMonth() + 1}月${d.getDate()}日 ${WEEK_LABELS[d.getDay()]}</div>
               <div class="tk-fan-dash"></div>
@@ -698,22 +798,25 @@ function renderTicketList(state: LedgerState, list: LedgerTx[]): string {
       const isPaid = tx.status !== "pending";
       const prefix = tx.type === "income" ? "+" : "";
       const delayMs = Math.min(idx, 6) * 32;
+      const ticketIcon = tx.overrideIcon || (tx.type === "transfer" ? "⇄" : (cat ? cat.icon : "🧾"));
+      const accLabel = tx.overrideAccName || (acc ? acc.name : "");
+      const catLabel = tx.overrideCatName || (cat ? cat.name : "转账");
       return `
         <div class="tk-ticket-card tk-stagger-in" style="animation-delay:${delayMs}ms" data-tx-id="${tx.id}">
           <div class="tk-ticket-left">
-            <div class="tk-ticket-icon">${tx.type === "transfer" ? "⇄" : (cat ? cat.icon : "🧾")}</div>
+            <div class="tk-ticket-icon">${ticketIcon}</div>
             <div class="tk-ticket-info">
               <div class="tk-ticket-title">${escapeHtml(tx.note || (cat ? cat.name : "日常账单"))}</div>
               <div class="tk-ticket-meta">
                 <span>${d.getMonth() + 1}月${d.getDate()}日 ${WEEK_LABELS[d.getDay()]}</span>
-                <span class="tk-ticket-acc-tag">${escapeHtml(acc ? acc.name : "")}</span>
+                <span class="tk-ticket-acc-tag">${escapeHtml(accLabel)}</span>
               </div>
             </div>
             ${isPaid ? `<div class="tk-stamp"><span>已扣</span></div>` : `<div class="tk-stamp is-pending"><span>待扣</span></div>`}
           </div>
           <div class="tk-ticket-stub ${isPaid ? "is-paid-stub" : ""}">
             <div class="tk-stub-amount">${prefix}¥${fmtYuan(tx.amountCents)}</div>
-            <div class="tk-stub-sub">${escapeHtml(cat ? cat.name : "转账")}</div>
+            <div class="tk-stub-sub">${escapeHtml(catLabel)}</div>
           </div>
         </div>
       `;
@@ -950,6 +1053,18 @@ function bindOverviewEvents(root: HTMLElement, state: LedgerState, monthTxs: Led
 }
 
 function openEditModalById(state: LedgerState, txId: string): void {
+  if (txId.startsWith("db_item_")) {
+    const numId = parseInt(txId.slice("db_item_".length), 10);
+    const dbItem = browserDb.getItems().find((i) => i.id === numId);
+    if (dbItem) {
+      showItemModal(dbItem);
+    }
+    return;
+  }
+  if (txId.startsWith("db_inc_")) {
+    showToast("此记录来自 CSV 导入的回款/入账流水");
+    return;
+  }
   const tx = state.transactions.find((t) => t.id === txId);
   if (!tx) return;
   editingTxId = tx.id;
@@ -1512,5 +1627,40 @@ function renderAccountModal(state: LedgerState): void {
 }
 
 export function initLedger(): void {
+  _lastDbItemCount = browserDb.getItems().length;
   renderLedgerPage();
+
+  // 监听 CSV 导入 / 物品编辑 / 清空数据等全局变更，实时同步「主页」与「账单」
+  onDataChange(() => {
+    if (_selfEmitting) return;
+    const dbItems = browserDb.getItems();
+    const grew = dbItems.length > _lastDbItemCount;
+    _lastDbItemCount = dbItems.length;
+
+    // 若刚导入了新 CSV 且当前展示月份没有导入记录，自动跳转到最新导入账单所在月份
+    if (grew && dbItems.length > 0) {
+      const hasInCurMonth = dbItems.some((item) => {
+        if (item.archived) return false;
+        const d = new Date(parseOrderTimeMs(item.order_time));
+        return d.getFullYear() === curYear && d.getMonth() === curMonth;
+      });
+      if (!hasInCurMonth) {
+        let latestTs = 0;
+        for (const item of dbItems) {
+          if (item.archived) continue;
+          const ts = parseOrderTimeMs(item.order_time);
+          if (ts > latestTs) latestTs = ts;
+        }
+        if (latestTs > 0) {
+          const ld = new Date(latestTs);
+          curYear = ld.getFullYear();
+          curMonth = ld.getMonth();
+          selectedCalDay = null;
+          fanPos = 0;
+        }
+      }
+    }
+
+    renderLedgerPage();
+  });
 }

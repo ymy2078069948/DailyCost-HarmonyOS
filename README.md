@@ -1,249 +1,123 @@
-<p align="right">
-  <b>简体中文</b> · <a href="README.en.md"><b>English</b></a>
+<p align="center">
+  <img src="docs/assets/logo.png" alt="DailyCost HarmonyOS" width="96" />
+</p>
+
+<h1 align="center">日耗仓 · DailyCost HarmonyOS</h1>
+
+<p align="center">
+  <b>基于 DailyCost Vault 的 HarmonyOS 手机端深度适配版 · 票根记账 · 多端 WebDAV 同步</b>
 </p>
 
 <p align="center">
-  <a href="https://bunnychen.top/BunnyChen-DailyCost/">
-    <img src="docs/assets/logo.png" alt="DailyCost Vault" width="96" />
-  </a>
-</p>
-
-<h1 align="center">
-  <a href="https://bunnychen.top/BunnyChen-DailyCost/">日耗仓 · DailyCost Vault</a>
-</h1>
-
-<p align="center">
-  <b>你的资产账本 · 算清每一件物品的日均成本</b>
-</p>
-
-<p align="center">
-  <i>“批量入仓，由你掌控”</i>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20Web-blue?style=flat-square" alt="Platform" />
-  <img src="https://img.shields.io/badge/framework-Tauri%20v2-FFC131?style=flat-square" alt="Tauri" />
-  <img src="https://img.shields.io/badge/status-Beta-FFD700?style=flat-square" alt="Status" />
+  <img src="https://img.shields.io/badge/HarmonyOS-API%2026%20%7C%205.0%2B-0A59F7?style=flat-square" alt="HarmonyOS" />
+  <img src="https://img.shields.io/badge/version-v1.0.0--dc1.1.5-2563EB?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/storage-Local--First%20%2B%20WebDAV-16A34A?style=flat-square" alt="Local First + WebDAV" />
   <img src="https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square" alt="AGPL-3.0" />
 </p>
 
 <p align="center">
-  <a href="https://bunnychen.top/BunnyChen-DailyCost/"><b>🌐 官网</b></a> ·
-  <a href="https://bunnychen.top/BunnyChen-Item-Bookkeeping/"><b>🖥️ 在线体验</b></a> ·
-  <a href="https://bunnychen.top/BunnyChen-DailyCost/getting-started/">🚀 安装与启动</a> ·
-  <a href="https://bunnychen.top/BunnyChen-DailyCost/import-csv/">📥 批量导入</a> ·
-  <a href="https://bunnychen.top/BunnyChen-DailyCost/FAQ/">❓ 常见问题</a> ·
-  <a href="https://bunnychen.top/BunnyChen-DailyCost/PRIVACY/">🔒 隐私说明</a>
+  <a href="https://github.com/ymy2078069948/DailyCost-HarmonyOS/releases"><b>📦 Releases</b></a> ·
+  <a href="CHANGELOG.md"><b>📝 更新日志</b></a> ·
+  <a href="harmonyos/README.md"><b>📱 鸿蒙工程说明</b></a> ·
+  <a href="https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost"><b>🙏 上游原项目</b></a>
 </p>
 
 ---
 
-## ⭐ Star History
+## 📱 项目简介
 
-[![RepoStars](https://repostars.dev/api/embed?repo=Lizhenghe-Chen%2FBunnyChen-DailyCost&theme=forest)](https://repostars.dev/?repos=Lizhenghe-Chen%2FBunnyChen-DailyCost&theme=forest)
+**DailyCost HarmonyOS** 是基于开源项目 [BunnyChen-DailyCost (DailyCost Vault)](https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost) 打造的 **HarmonyOS 手机端本地优先记账与消费分析应用**（针对华为 Pura 70 等直屏机型深度打磨），现独立维护于个人仓库。
 
----
-
-## 🎮 3 秒看懂
-
-把散落在 **京东 / 淘宝 / Steam / 微信 / 支付宝** 的订单，一键变成一张**可视化的资产账本**，并自动算清每件物品的**日均持有成本**：
-
-> **买贵但用久 = 真划算 · 买便宜但吃灰 = 真浪费**
+- **零广告、纯本地离线优先**：账单、账户与配置全部保存在设备本地，无账号绑定、无服务端依赖。
+- **支持 WebDAV 多端双向同步**：内建鸿蒙原生免 CORS 代理，支持坚果云 / Alist / Nextcloud 无损合并同步。
+- **保留多平台账单导入能力**：支持一键导入京东 / 淘宝 / Steam / 微信 / 支付宝账单，搭配 `dailycost-exporter-extension` 浏览器插件使用。
 
 ---
 
-## 📺 视频介绍
+## ✨ 四大核心页面与特性
 
-<p align="center">
-  <a href="https://www.bilibili.com/video/BV1KZu16eE3v/" target="_blank" rel="noopener">
-    <img src="https://img.shields.io/badge/Bilibili-📺_观看视频介绍-00A1D6?style=for-the-badge&logo=bilibili&logoColor=white" alt="在 Bilibili 观看视频介绍" />
-  </a>
-</p>
+### 1. 📅 日历（默认主页）
+- 深灰渐变顶栏 + **7 列图标贴纸月历**，每日消费以贴纸图标直观呈现，今日高亮红条标记。
+- **双联透明镂空票根卡片** + 复古圆形「已扣 / 待扣」印章，点击日历日期原地平滑筛选当日账单。
+- 内置单手计算器记账弹窗（支持 `+` / `-` 算式、支出/收入/转账、已扣/待扣状态、手势下拉关闭）。
 
----
+### 2. 🎫 概览
+- **大张力分散扇形票根轮播**（自然延伸至左右屏幕外）+ **可实时拖动时间刻度尺**双向 120fps 跟手联动，跨卡触发线性马达轻震。
+- 本月已扣 / 待扣条纹进度条。
+- **彩色银行卡与钱包账户管理**：支持新建账户、编辑名称 / 余额（或信用待还）/ 账户类型 / 图标 / 7 套卡片渐变配色、删除账户与一键记账。
 
-## 💡 为什么做这个项目？
+### 3. 📊 分析
+- **与账单数据实时同步**：日历/概览中的每一笔新增、编辑、删除或账户改名都会立即同步至分析页。
+- 涵盖总消费 KPI、月度消费趋势、分类占比饼图、各账户/平台占比对比与月度明细下钻（点击下钻条目可直接编辑对应票根）。
 
-市面上的记账 / 资产管理工具并不少，但总有几个让人头疼的地方：
+### 4. ⚙️ 设置
+- 统一为柔雾灰白卡片视觉基准（支持浅色 / 深色 / 跟随系统）。
+- **云端同步与本地备份合一**：WebDAV 配置与双向同步、本地 JSON 备份导入导出、京东/淘宝/Steam/微信/支付宝账单导入集中在同一处管理。
 
-- 💸 **要么收费** —— 好用的功能都藏在付费墙后面，越用越贵
-- ⌨️ **要么手动** —— 数据要一条一条自己填，还没开始记账就已经累了
-- 🗂️ **要么分散** —— 京东、淘宝、Steam、微信、支付宝各记各的，消费全貌支离破碎
-
-可你有没有想过：**你在各个平台买下的每一样东西，订单信息本来就是属于你自己的**。它不该被锁在购物记录里，更不该让你反复手动搬运。
-
-于是就有了 **日耗仓 · DailyCost Vault** —— 一个 **免费、好用、功能齐全** 的新兴应用，帮你把这些散落的订单一键整理、拿下，让数据自己说话，帮你真正看懂自己的消费习惯。
-
-> 只希望在某一个不经意的瞬间——也许是回顾过往，也许是算清某件东西真正的成本——让你突然“恍然大悟”，感叹自己曾经的过往，收获一点有趣的启发。那一刻，就已经很有意义了。
-
----
-
-## 🚀 快速上手
-
-1. 📥 **下载安装** — [前往 Release 页面](https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost/releases)（或直接 [🖥️ 在线体验](https://bunnychen.top/BunnyChen-Item-Bookkeeping/)）
-2. 打开 App，在空状态点击「**加载示例数据**」
-3. 页面会填充示例装备卡片与数据分析图表，可随时清空
-
-> 💡 内置「示例数据包」模拟一份个人资产账本——无需导入任何文件，即可先体验再导入。
+### 5. ⚡ 鸿蒙原生图形与交互体验
+- **ArkWeb 异步 GPU 合成**：开启 `RenderMode.ASYNC_RENDER` 与原生回弹阻尼，搭配 `@kit.ArkUI` `curves.interpolatingSpring` 启动过渡。
+- **原生线性马达微震**：接入 `@kit.SensorServiceKit` `vibrator`，在切 Tab、拨动刻度尺、打开弹窗与保存记账时提供细腻触感。
+- **底部悬浮毛玻璃导航栏**：带弹簧滑块跟随动画，向下滚动自动收起、向上滚动与切页自动弹回。
 
 ---
 
-## 📸 预览
+## 🏷️ 版本号规范（双版本标识）
 
-<p align="center">  <img src="docs/assets/桌面端%20首页截图%20深色模式%20橘之橙.jpg" alt="主页" width="45%" />
-  <img src="docs/assets/桌面端数据分析页面（深色主题）.jpg" alt="数据分析" width="45%" />
-</p>
-<p align="center">
-  <img src="docs/assets/莓之紫%20浅色模式%20设置页.jpg" alt="设置" width="45%" />
-  <img src="docs/assets/莓之紫%20深色模式%20emoji页面.jpg" alt="Emoji" width="45%" />
-</p>
+本项目采用 **`v<鸿蒙版版本>-dc<原版基线版本>`** 双版本格式，同时体现个人迭代与上游基线：
 
----
-
-## ✨ 核心体验
-
-**🧮 买贵但用久 = 真划算** — 每件物品独立计算日均持有成本：一件 ¥300 的外套穿了 300 天，每天只花 ¥1；而吃灰的装备，每天都在悄悄烧钱。
-
-- 📥 **一键归集资产账本** — 京东 / 淘宝 / Steam / 微信 / 支付宝账单批量导入，自动去重、自动匹配分类与 emoji，散落的订单变成一张资产墙
-- 🔄 **物品的一生** — 使用中 / 已售出 / 已报废；售出后按「（买入价 − 卖出价）÷ 使用天数」自动计算真实持有成本
-- 🎨 **好看且可定制** — 三态主题 × 5 套配色 × 自定义表情 × 平台颜色
-- 🌐 **三语界面** — 简体中文 / 繁體中文 / English
-- 💾 **完全本地存储** — SQLite，数据不离设备，零服务器依赖
-- 💖 **完全免费** — 无订阅、无内购、无广告，所有功能毫无保留
-- 🚀 **持续更新** — 新平台、新功能持续迭代
+| 字段 | 当前值 | 说明 |
+| --- | --- | --- |
+| Git Tag | `v1.0.0-dc1.1.5` | 鸿蒙适配版 `v1.0.0`，基于 DailyCost Vault `v1.1.5` |
+| `harmonyos/AppScope/app.json5` | `1.0.0-dc1.1.5` (`versionCode: 1000000`) | 鸿蒙安装包版本信息 |
+| 应用内「设置 → 关于」 | `V1.0.0 (基于原版 v1.1.5)` | 界面直观展示双版本 |
+| 检查更新源 | `ymy2078069948/DailyCost-HarmonyOS` | 独立跟随本仓库 Releases 更新 |
 
 ---
 
-## 📥 支持平台
+## 📂 目录结构
 
-### 数据来源 · 一键批量导入
-
-**✅ 当前支持**
-
-- [X] 🐶 **京东** — 浏览器扩展一键导出 CSV
-- [X] 🛒 **淘宝 / 天猫** — 浏览器扩展一键导出 CSV
-- [X] 🎮 **Steam** — 浏览器扩展一键导出 CSV
-- [X] 💬 **微信账单** — 微信 App 内「下载账单」导出 CSV / Excel
-- [X] 💳 **支付宝** — 支付宝 App 内「交易明细」导出 CSV / Excel
-
-> ⚠️ **扩展依赖的网站随时可能改版**：淘宝 / 京东 / Steam 调整网页或接口后，扩展可能出现导出失败（最典型是「导出完成：0 个订单」）。遇到问题请到 [Issues](https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost/issues) 或 [B 站视频评论区](https://www.bilibili.com/video/BV1KZu16eE3v/) 反馈。
-
-**⏳ 敬请期待（规划中）**
-
-- [ ] 🛍️ **拼多多**
-- [ ] 🐟 **闲鱼**
-- [ ] 📱 **抖音商城**
-
-> 💡 「手动添加」支持任意平台（天猫、拼多多、闲鱼、得物等），不受上表批量导入限制。
-
-### 运行设备
-
-| 平台         | 状态 | 下载                                                                                               |
-| :----------- | :--: | :------------------------------------------------------------------------------------------------- |
-| 🖥️ Windows |  ✅  | [`.exe` / `.msi`](https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost/releases)               |
-| 🍎 macOS     |  ✅  | [`.dmg`（Apple Silicon + Intel）](https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost/releases) |
-| 🐧 Linux     |  ✅  | [`.deb` / `.AppImage`](https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost/releases)          |
-| 🤖 Android   |  ✅  | [`.apk`](https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost/releases)                          |
-| 🌐 Web       |  ✅  | [bunnychen.top](https://bunnychen.top/BunnyChen-Item-Bookkeeping/)                                  |
-| 📱 iOS       |  🚧  | 敬请期待                                                                                           |
-
----
-
-## 🛠 技术架构
-
-| 层级     | 技术选型                              |
-| :------- | :------------------------------------ |
-| 桌面框架 | **Tauri v2**                    |
-| 前端     | **TypeScript** + Vite           |
-| 后端     | **Rust**                        |
-| 数据库   | **SQLite**（rusqlite, bundled） |
-| UI       | Vanilla HTML/CSS                      |
-
----
-
-## 🛠 开发 · 本地运行
-
-源码已开源（[AGPL-3.0](LICENSE)），完整开发与打包指南见文档站 [🛠️ 开发专栏](https://bunnychen.top/BunnyChen-DailyCost/development/)。
-
-**环境要求**：Node.js 22+ · pnpm 11+ · Rust（stable）
-
-```bash
-# 1. 克隆仓库并进入应用目录
-git clone https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost.git
-cd BunnyChen-DailyCost/BunnyChen-Item-Bookkeeping
-
-# 2. 安装依赖
-pnpm install
-
-# 3. 浏览器端开发（无需 Rust）→ http://localhost:1420
-pnpm dev
-
-# 4. 桌面端开发（Tauri 窗口 + 热更新）
-pnpm tauri dev
-
-# 5. Rust 后端编译检查（在 src-tauri/ 下）
-cd src-tauri && cargo check
+```text
+DailyCost-HarmonyOS/
+├── BunnyChen-Item-Bookkeeping/   # 前端核心源码（Vite + TypeScript + Chart.js）
+│   └── src/
+│       ├── ui-ledger.ts          # 票根日历、宽扇形概览、银行卡编辑、计算器弹窗
+│       ├── ui-webdav.ts          # WebDAV 多端双向无损同步
+│       ├── ui-analytics.ts       # 与账单实时同步的消费分析页
+│       └── ...
+├── harmonyos/                    # HarmonyOS 7.0 (API 26) DevEco Studio 原生工程
+│   ├── AppScope/app.json5        # 应用元信息与双版本号
+│   └── entry/src/main/
+│       ├── ets/pages/Index.ets   # ArkWeb 虚拟宿主、原生文件/WebDAV/微震桥接
+│       └── resources/rawfile/    # 打包同步后的内置前端资源
+├── dailycost-exporter-extension/ # Edge / Chrome 电商账单导出扩展
+├── CHANGELOG.md                  # 版本更新日志
+└── LICENSE                       # GNU AGPL v3.0
 ```
 
-> 📖 构建与打包（Web / 桌面 / Android / iOS / 浏览器扩展）→ [开发专栏](https://bunnychen.top/BunnyChen-DailyCost/development-build/)
+---
+
+## 🛠️ 本地构建与真机运行
+
+### 1. 构建前端资源
+```powershell
+cd BunnyChen-Item-Bookkeeping
+npm install
+npm run build
+```
+构建产物位于 `BunnyChen-Item-Bookkeeping/dist/`，同步至 `harmonyos/entry/src/main/resources/rawfile/dailycost/`（保留 `harmony_bridge.js` 注入）。
+
+### 2. 使用 DevEco Studio 运行到鸿蒙真机
+1. 用 **DevEco Studio** 打开本仓库下的 `harmonyos/` 目录。
+2. 在 `File > Project Structure > Signing Configs` 中登录华为开发者账号并勾选 **Automatically generate signature**（本地签名目录 `harmonyos/.sign/` 已被 `.gitignore` 排除，不会提交到仓库）。
+3. 数据线连接华为手机（开启开发者模式与 USB 调试），点击顶部 **Run (`entry`)** 即可安装运行。
+
+### 3. 安装 Edge 浏览器导出插件（可选）
+1. 在 Edge 地址栏打开 `edge://extensions/` 并开启左侧「开发人员模式」。
+2. 点击「加载解压缩的扩展」，选择本仓库中的 `dailycost-exporter-extension/` 目录即可。
 
 ---
 
-## 🔒 隐私安全 · 请放心
+## 🙏 致谢与开源协议
 
-**日耗仓完全离线运行，所有数据仅存储在本地。BunnyChen 既没有兴趣、也没有任何必要获取你的任何信息。**
-
-- 🖥️ 桌面端 → `AppData` 目录下的 SQLite 数据库
-- 🤖 Android → 应用私有目录的 SQLite 数据库
-- 🌐 网页版 → 浏览器 localStorage
-
-❌ 不上传数据 · ❌ 无追踪分析 · ❌ 不读取无关文件
-
-> 🗝️ **源码已开源（AGPL-3.0），同时 BunnyChen 承诺绝不收集、上传或窥探你的任何数据**。你的数据只属于你自己，也请务必 **自己保管好** 它们。
-
-详见 [隐私说明](https://bunnychen.top/BunnyChen-DailyCost/PRIVACY/)。
-
----
-
-*开源 · GNU AGPL-3.0 · 你的数据永远只属于你自己*
-
----
-
-## ☕ 支持一下 · 请喝杯咖啡
-
-一个人维护不易，喜欢的话，请喝杯咖啡吧～ 🥺
-
-<p align="center">
-  <img src="docs/assets/卖萌.webp" alt="卖萌" width="140" />
-  <img src="docs/assets/求打赏.jpg" alt="求打赏" width="140" />
-</p>
-
-<p align="center">
-  <a href="https://buymeacoffee.com/bunnychen">
-    <img src="docs/assets/bmc_button.png" alt="Buy Me a Coffee" width="200" />
-  </a>
-  <img src="docs/assets/wechat%20赞赏.jpg" alt="微信赞赏码" width="200" />
-</p>
-
-<p align="center">
-  ☕ <b>Buy Me a Coffee</b>：<a href="https://buymeacoffee.com/bunnychen">buymeacoffee.com/bunnychen</a> · 🧧 <b>微信赞赏</b>：扫码金额随心
-</p>
-
----
-
-## 🤝 寻求合作
-
-日耗仓目前由个人独立开发维护。如果你认可这个项目，欢迎以下方式支持：
-
-- 🧧 **赞助支持** — 帮助覆盖开发与其它成本
-- 🤝 **商业合作** — 企业定制、平台接入、联合运营等合作洽谈
-
----
-
-<p align="center">
-  <sub>© 2025–2026 BunnyChen · Made with ❤️</sub>
-</p>
-
----
-
-> 💬 有问题或建议？欢迎提交 [Issue](https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost/issues)。
+- 感谢上游原作者与开源项目 [Lizhenghe-Chen/BunnyChen-DailyCost](https://github.com/Lizhenghe-Chen/BunnyChen-DailyCost) 提供的优秀底座与账单解析能力。
+- 本项目继续遵循 **[GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE)** 开源协议发布。

@@ -120,14 +120,25 @@ class BrowserDb {
   private async importJdTbCsv(rows: string[][], fileName: string, platform: string): Promise<ImportResult> {
     const headers = rows[0];
     const col: Record<string, number> = {};
-    headers.forEach((h, i) => { col[h.trim()] = i; });
+    headers.forEach((h, i) => { col[String(h ?? "").trim()] = i; });
     const { matchProductCategory } = await import("./utils");
 
-    // 校验必需列头（避免列名变化时静默全跳过）
-    const missing = ["订单编号", "商品名称"].filter(h => !headers.some(x => x.trim() === h));
+    const orderIdCol = col["订单编号"] ?? col["订单号"];
+    const nameCol = col["商品名称"];
+    // 校验必需列头（兼容「订单编号」与「订单号」）
+    const missing: string[] = [];
+    if (orderIdCol === undefined) missing.push("订单编号/订单号");
+    if (nameCol === undefined) missing.push("商品名称");
     if (missing.length > 0) {
-      return { success: false, imported: 0, skipped: 0, message: `CSV 缺少必需列: ${missing.join("、")}（请使用浏览器扩展导出的标准文件）` };
+      return { success: false, imported: 0, skipped: 0, message: `文件缺少必需列: ${missing.join("、")}` };
     }
+
+    // 兼容 ￥ / ¥ / 逗号千分位 / 空格 的金额解析
+    const parsePrice = (raw: string): number => {
+      const cleaned = String(raw ?? "").replace(/[¥￥$,，\s]/g, "");
+      const v = parseFloat(cleaned);
+      return isNaN(v) ? 0 : v;
+    };
 
     // 预构建去重缓存（Set 内存比对，避免逐条 O(n²) 线性扫描）
     const multiDedup = new Set<string>();   // key: order_id
@@ -152,26 +163,27 @@ class BrowserDb {
       const row = rows[r];
       if (row.length < 2) { skipped++; continue; }
 
-      const orderId = (row[col["订单编号"]] || "").trim();
+      const orderId = String(row[orderIdCol] ?? "").trim();
       if (!orderId) { skipped++; continue; }
 
       // 只保留有效完成态的订单（京东: 已完成；淘宝: 交易成功/已签收/交易完成）
-      const status = (row[col["订单状态"]] || "").trim();
+      const status = String(row[col["订单状态"]] ?? "").trim();
       if (status && !VALID_ORDER_STATUSES.has(status)) { skipped++; continue; }
 
-      const parentOrderId = (row[col["父订单编号"]] || "").trim();
-      const storeName = (row[col["店铺名称"]] || "").trim();
-      const importBatch = `${platformLabel(platform)} · ${(row[col["导出批次"]] || fileName).trim()}`;
-      const orderTime = normalizeDate((row[col["付款时间"]] || row[col["下单时间"]] || "").trim());
+      const parentOrderId = String(row[col["父订单编号"]] ?? "").trim();
+      const storeName = String(row[col["店铺名称"]] ?? "").trim();
+      const importBatch = `${platformLabel(platform)} · ${String(row[col["导出批次"]] ?? fileName).trim()}`;
+      const rawTime = String(row[col["付款时间"]] ?? row[col["下单时间"]] ?? row[col["订单提交时间"]] ?? "").trim();
+      const orderTime = normalizeDate(excelSerialToDate(rawTime));
 
       // 拆分 \n 连接的多商品字段
-      const names = splitLines(row[col["商品名称"]] || "");
-      const styles = splitLines(row[col["型号款式"]] || "");
-      const pids = splitLines(row[col["商品编号"]] || "");
-      const qtyStrs = splitLines(row[col["商品数量"]] || "");
-      const paidAmount = (row[col["实付金额"]] || "").trim();
-      const priceStrs = splitLines(row[col["商品总价"]] || paidAmount || "");
-      const urls = splitLines(row[col["商品链接"]] || "");
+      const names = splitLines(String(row[nameCol] ?? ""));
+      const styles = splitLines(String(row[col["型号款式"]] ?? ""));
+      const pids = splitLines(String(row[col["商品编号"]] ?? ""));
+      const qtyStrs = splitLines(String(row[col["商品数量"]] ?? ""));
+      const paidAmount = String(row[col["实付金额"]] ?? "").trim();
+      const priceStrs = splitLines(String(row[col["商品总价"]] ?? row[col["商品金额"]] ?? paidAmount ?? ""));
+      const urls = splitLines(String(row[col["商品链接"]] ?? ""));
       const n = names.length || 1;
 
       // 多商品订单 → 合并为一行，总价取实付金额（真实订单总额）
@@ -181,7 +193,7 @@ class BrowserDb {
         const summary = `共${n}件\n${items.join("\n")}`;
         const rawQtySum = qtyStrs.reduce((s, v) => s + (parseInt(v) || 1), 0);
         const totalQty = rawQtySum > 0 ? rawQtySum : n;
-        const price = parseFloat(paidAmount) || priceStrs.reduce((s, v) => s + (parseFloat(v) || 0), 0);
+        const price = parsePrice(paidAmount) || priceStrs.reduce((s, v) => s + parsePrice(v), 0);
         const pid = pids[0] || "";
         const productUrl = platform === "tb" ? (urls[0] || "") : extractJdUrl(row[col["商品明细JSON"]] || "", pn);
 
@@ -229,8 +241,8 @@ class BrowserDb {
         const pid = pids[i] || "";
         const qty = parseInt(qtyStrs[i] || "1") || 1;
         // 单商品：优先取实付金额（订单真实支付总额），数量>1 时商品总价可能仅为单价
-        const paidPrice = parseFloat(paidAmount) || 0;
-        const price = paidPrice > 0 ? paidPrice : (parseFloat(priceStrs[i] || priceStrs[0] || "0") || 0);
+        const paidPrice = parsePrice(paidAmount);
+        const price = paidPrice > 0 ? paidPrice : parsePrice(priceStrs[i] || priceStrs[0] || "0");
 
         let productUrl = "";
         if (platform === "tb") {
@@ -374,21 +386,42 @@ class BrowserDb {
     return this.importWechatRows(parseCsv(text), fileName);
   }
 
-  /** 从账单 xlsx（ArrayBuffer）导入：浏览器端用 SheetJS 读为二维数组；自动识别微信/支付宝表头 */
+  /** 从账单/订单 xlsx（ArrayBuffer）导入：自动识别微信/支付宝/淘宝/京东/Steam 表头 */
   async importBillXlsx(buffer: ArrayBuffer, fileName: string): Promise<ImportResult> {
     const { default: XLSX } = await import("@e965/xlsx");
     const wb = XLSX.read(buffer, { type: "array" });
     for (const sheetName of wb.SheetNames) {
       const sheetData = XLSX.utils.sheet_to_json<string[]>(wb.Sheets[sheetName], { header: 1, raw: false, defval: "" });
-      // 支付宝表头（交易订单号）优先判断，与微信（交易单号）互不包含
-      if (sheetData.some(r => r.includes("交易订单号") && r.includes("金额"))) {
-        return this.importAlipayRows(sheetData, fileName);
+      const normRows = sheetData.map(r => (Array.isArray(r) ? r.map(c => String(c ?? "").trim()) : []));
+
+      // 1. 支付宝账单
+      if (normRows.some(r => r.includes("交易订单号") && r.includes("金额"))) {
+        return this.importAlipayRows(normRows, fileName);
       }
-      if (sheetData.some(r => r.includes("交易单号") && r.includes("金额(元)"))) {
-        return this.importWechatRows(sheetData, fileName);
+      // 2. 微信账单
+      if (normRows.some(r => r.includes("交易单号") && r.includes("金额(元)"))) {
+        return this.importWechatRows(normRows, fileName);
+      }
+      // 3. 京东订单 xlsx
+      const jdHeaderIdx = normRows.findIndex(r => r.includes("商品明细JSON") && r.includes("商品名称"));
+      if (jdHeaderIdx >= 0) {
+        return this.importJdTbCsv(normRows.slice(jdHeaderIdx), fileName, "jd");
+      }
+      // 4. 淘宝订单 xlsx（兼容 订单号/订单编号 + 商品名称/商品链接）
+      const tbHeaderIdx = normRows.findIndex(
+        r => r.includes("商品名称") && (r.includes("商品链接") || r.includes("订单号") || r.includes("订单编号"))
+      );
+      if (tbHeaderIdx >= 0) {
+        const plat = fileName.toLowerCase().startsWith("jd") ? "jd" : "tb";
+        return this.importJdTbCsv(normRows.slice(tbHeaderIdx), fileName, plat);
+      }
+      // 5. Steam 订单 xlsx
+      const steamHeaderIdx = normRows.findIndex(r => r.includes("交易ID") && r.includes("日期"));
+      if (steamHeaderIdx >= 0) {
+        return this.importSteamCsv(normRows.slice(steamHeaderIdx), fileName);
       }
     }
-    return { success: false, imported: 0, skipped: 0, message: `xlsx 中未找到微信/支付宝账单表头（需含「交易单号」或「交易订单号」列）` };
+    return { success: false, imported: 0, skipped: 0, message: `xlsx 中未找到支持的账单或订单表头（支持微信/支付宝/淘宝/京东/Steam）` };
   }
 
   /** 微信账单核心解析（CSV/xlsx 共用二维数组）——语义同 Rust 端 parse_wechat_rows */

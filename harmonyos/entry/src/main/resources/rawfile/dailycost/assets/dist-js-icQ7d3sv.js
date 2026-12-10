@@ -1,0 +1,1 @@
+import{q as e}from"./index-DJeJ4rs3.js";async function t(){await e(`plugin:process|restart`)}export{t as relaunch};

@@ -1,1 +1,0 @@
-import{q as e}from"./index-inRBEcUC.js";async function t(){await e(`plugin:process|restart`)}export{t as relaunch};

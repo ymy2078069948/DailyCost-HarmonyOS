@@ -1701,3 +1701,1748 @@ h2, h3, .modal-name, .empty-title, .nav-brand, .stat-value, .cost-value {
 
 
 
+
+
+/* =====================================================================
+   HarmonyOS 手机端定制：居中全宽柔雾玻璃底部导航栏 + 日常记账 + WebDAV 同步
+   ===================================================================== */
+
+.nav-actions { display: flex; align-items: center; gap: 4px; }
+.nav-icon { font-size: 16px; line-height: 1; }
+
+#page-ledger { top: 0; }
+
+/* 手机端底部导航栏全面重塑：居中全宽、4 Tab 等宽（图标在上文字在下）、毛玻璃悬浮 */
+@media (max-width: 768px) {
+  #nav-bar {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: max(12px, calc(10px + env(safe-area-inset-bottom, 0px)));
+    top: auto;
+    width: auto;
+    max-width: 440px;
+    margin: 0 auto;
+    height: 62px;
+    padding: 5px 8px;
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+    z-index: 120;
+  }
+  .nav-right {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .nav-tabs {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .nav-tab {
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 50px;
+    padding: 4px 2px;
+    border-radius: 20px;
+    min-width: 0;
+  }
+  .nav-tab .nav-icon { font-size: 18px; line-height: 1.1; }
+  .nav-tab .nav-label { font-size: 10px; line-height: 1.1; white-space: nowrap; }
+  .nav-actions {
+    padding-left: 6px;
+    border-left: 1px solid var(--border);
+    gap: 4px;
+  }
+  .nav-actions .btn-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    margin-left: 0;
+  }
+  .page {
+    padding-bottom: max(92px, calc(92px + env(safe-area-inset-bottom, 0px))) !important;
+  }
+  .fab {
+    bottom: max(88px, calc(88px + env(safe-area-inset-bottom, 0px)));
+    right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .back-to-top {
+    bottom: max(144px, calc(144px + env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+/* ── 日常记账模块样式 ── */
+.ledger-container {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ledger-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ledger-month-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 4px 8px;
+}
+.ledger-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-sub);
+  font-size: 18px;
+  padding: 0 6px;
+  cursor: pointer;
+}
+.ledger-month-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.ledger-summary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.ledger-summary-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.ledger-summary-label { font-size: 12px; color: var(--text-sub); margin-bottom: 4px; }
+.ledger-summary-big { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1.1; }
+.ledger-summary-right { display: flex; flex-direction: column; gap: 4px; text-align: right; }
+.ledger-mini-row { font-size: 12px; color: var(--text-sub); display: flex; gap: 6px; justify-content: flex-end; }
+.ledger-mini-row strong { color: var(--text); font-weight: 600; }
+.ledger-mini-row strong.is-income, .ledger-tx-amt.is-income { color: #10b981; }
+.ledger-tx-amt.is-transfer { color: var(--primary); }
+.ledger-budget-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-sub);
+  margin-bottom: 6px;
+}
+.ledger-budget-track {
+  height: 6px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.ledger-budget-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+
+.ledger-acc-strip, .ledger-tpl-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.ledger-acc-strip::-webkit-scrollbar, .ledger-tpl-strip::-webkit-scrollbar { display: none; }
+.ledger-acc-chip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 8px 12px;
+}
+.ledger-acc-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ledger-acc-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.ledger-acc-bal { font-size: 11px; color: var(--text-sub); }
+
+.ledger-tpl-tag { font-size: 11px; color: var(--text-sub); flex-shrink: 0; }
+.ledger-tpl-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.ledger-tpl-price { color: var(--primary); font-weight: 600; font-size: 11px; }
+
+.ledger-groups { display: flex; flex-direction: column; gap: 12px; }
+.ledger-day-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-sub);
+  padding: 0 4px 6px;
+}
+.ledger-day-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.ledger-tx-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.ledger-tx-row + .ledger-tx-row { border-top: 1px solid var(--border); }
+.ledger-tx-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--primary-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.ledger-tx-mid { flex: 1; min-width: 0; }
+.ledger-tx-title { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ledger-tx-sub { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+.ledger-tx-amt { font-size: 15px; font-weight: 600; color: var(--text); flex-shrink: 0; }
+.ledger-empty {
+  text-align: center;
+  color: var(--text-sub);
+  font-size: 13px;
+  padding: 40px 16px;
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: 18px;
+}
+
+/* 单手计算器记账弹窗 */
+.ledger-sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.ledger-sheet {
+  width: 100%;
+  max-width: 520px;
+  background: var(--bg-card);
+  border-radius: 24px 24px 0 0;
+  padding: 14px 14px max(20px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.2);
+}
+.ledger-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.ledger-type-tabs { display: flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: 14px; }
+.ledger-type-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  padding: 5px 12px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ledger-type-tab.active { background: var(--primary); color: #fff; }
+.ledger-sheet-actions { display: flex; align-items: center; gap: 10px; }
+.ledger-del-btn { border: none; background: transparent; color: #ef4444; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ledger-close-btn { border: none; background: transparent; color: var(--text-sub); font-size: 18px; cursor: pointer; }
+.ledger-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+.ledger-cat-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.ledger-cat-btn.active { border-color: var(--primary); background: var(--primary-soft); }
+.ledger-cat-emoji { font-size: 18px; }
+.ledger-cat-name { font-size: 11px; }
+.ledger-acc-pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ledger-pick-lbl { font-size: 11px; color: var(--text-sub); flex-shrink: 0; }
+.ledger-pill {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.ledger-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.ledger-input-bar { display: flex; align-items: center; gap: 10px; }
+.ledger-note-input {
+  flex: 1;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  padding: 0 12px;
+  font-size: 13px;
+}
+.ledger-expr-display { text-align: right; min-width: 88px; }
+.ledger-expr-main { font-size: 22px; font-weight: 700; color: var(--text); }
+.ledger-expr-sub { font-size: 11px; color: var(--primary); }
+.ledger-keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.ledger-key {
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ledger-key.is-confirm {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  font-size: 15px;
+}
+
+/* ── 设置页 WebDAV 网盘同步模块样式 ── */
+.webdav-last-sync { font-size: 11px; color: var(--text-sub); }
+.webdav-presets { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.webdav-form { display: flex; flex-direction: column; gap: 8px; }
+.webdav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.webdav-input {
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  padding: 0 12px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+
+/* =====================================================================
+   图 2 & 图 3 同款：票根账单主页 + 扇形轮播 + 图标月历 + 复古印章
+   ===================================================================== */
+
+.settings-divider {
+  border: none;
+  border-top: 1px dashed var(--border);
+  margin: 14px 0 6px;
+}
+
+#page-ledger {
+  padding-top: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.tk-page {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── 图 3 顶部暖焦糖渐变舞台 ── */
+.tk-hero-warm {
+  background: linear-gradient(180deg, #5d3320 0%, #8e5237 45%, #cf8f6e 84%, var(--bg) 100%);
+  padding: max(18px, env(safe-area-inset-top, 0px)) 16px 18px;
+  color: #fff;
+}
+.tk-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.tk-hero-title { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; }
+.tk-hero-sub { font-size: 13px; color: rgba(255, 255, 255, 0.78); margin-top: 2px; }
+.tk-hero-actions { display: flex; align-items: center; gap: 8px; }
+.tk-glass-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.tk-pill-glass {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 扇形叠放纸质票根卡 */
+.tk-fan-stage {
+  position: relative;
+  height: 226px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0 10px;
+}
+.tk-fan-bg {
+  position: absolute;
+  width: 156px;
+  height: 196px;
+  border-radius: 18px;
+  box-shadow: 0 8px 22px rgba(30, 15, 5, 0.22);
+  transform-origin: bottom center;
+}
+.tk-fan-l2 { background: #e8dfd5; transform: rotate(-22deg) translate(-28px, 6px); opacity: 0.9; }
+.tk-fan-l1 { background: #dbe9df; transform: rotate(-11deg) translate(-14px, 2px); }
+.tk-fan-r1 { background: #f8f1d7; transform: rotate(11deg) translate(14px, 2px); }
+.tk-fan-r2 { background: #dce6f5; transform: rotate(22deg) translate(28px, 6px); opacity: 0.9; }
+
+.tk-fan-front {
+  position: relative;
+  z-index: 3;
+  width: 176px;
+  min-height: 204px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #faece6 100%);
+  color: #1f2937;
+  padding: 16px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 14px 32px rgba(40, 18, 8, 0.28);
+  cursor: pointer;
+}
+.tk-fan-front::before,
+.tk-fan-front::after {
+  content: "";
+  position: absolute;
+  top: 56%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #a4684b;
+}
+.tk-fan-front::before { left: -8px; }
+.tk-fan-front::after { right: -8px; }
+
+.tk-fan-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.tk-fan-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  text-align: center;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tk-fan-date { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.tk-fan-dash {
+  width: 84%;
+  border-top: 1.5px dashed rgba(107, 114, 128, 0.35);
+  margin: 14px 0 10px;
+}
+.tk-fan-price { font-size: 24px; font-weight: 800; color: #111827; letter-spacing: -0.5px; }
+.tk-fan-price small { font-size: 14px; font-weight: 600; }
+.tk-fan-hint { font-size: 10px; color: #9ca3af; margin-top: 4px; }
+
+/* 精致红色指针刻度尺 */
+.tk-ruler {
+  position: relative;
+  padding-top: 10px;
+  margin-top: 4px;
+}
+.tk-ruler-needle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 14px;
+  background: #ef4444;
+  border-radius: 2px;
+}
+.tk-ruler-ticks {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 8px 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.45);
+}
+.tk-ruler-num { font-size: 11px; color: rgba(255, 255, 255, 0.72); }
+.tk-ruler-num.is-center { color: #fff; font-weight: 700; }
+
+/* 下方柔雾玻璃月度汇总 + 双色斜纹条 + 彩色钱包卡 */
+.tk-overview-panel {
+  margin: -14px 12px 0;
+  background: color-mix(in srgb, var(--bg-card) 92%, #fff5ee);
+  backdrop-filter: blur(22px);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 10px 16px 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+.tk-panel-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  margin: 0 auto 10px;
+}
+.tk-month-row { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
+.tk-month-cap { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-sub); }
+.tk-m-arrow { border: none; background: transparent; color: var(--text-sub); font-size: 16px; cursor: pointer; padding: 0 4px; }
+.tk-month-big { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+.tk-month-big small { font-size: 16px; font-weight: 600; }
+.tk-month-count { font-size: 12px; color: var(--text-sub); }
+
+.tk-split-bar {
+  display: flex;
+  height: 52px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.tk-split-paid {
+  background: rgba(147, 197, 253, 0.34);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 96px;
+}
+.tk-split-pending {
+  flex: 1;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(148, 163, 184, 0.08),
+    rgba(148, 163, 184, 0.08) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+}
+.tk-split-paid span, .tk-split-pending span { font-size: 10px; color: var(--text-sub); }
+.tk-split-paid strong, .tk-split-pending strong { font-size: 14px; color: var(--text); font-weight: 700; }
+
+.tk-wallet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tk-wallet-card {
+  border-radius: 18px;
+  padding: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tk-wallet-blue { background: linear-gradient(135deg, #273d9b 0%, #3b5bdb 100%); color: #fff; }
+.tk-wallet-lavender { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); color: #1e293b; }
+.tk-wallet-emerald { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); color: #064e3b; }
+.tk-wallet-amber { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color: #78350f; }
+.tk-wallet-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; opacity: 0.92; }
+.tk-wallet-amount { font-size: 18px; font-weight: 800; }
+.tk-wallet-amount small { font-size: 12px; font-weight: 600; }
+.tk-wallet-sub { font-size: 10px; opacity: 0.72; }
+
+.tk-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+.tk-text-link { border: none; background: transparent; color: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; }
+
+/* ── 图 2 深雾渐变头 + 立体图标月历 ── */
+.tk-hero-slate {
+  background: linear-gradient(180deg, #2b3038 0%, #484f5c 52%, var(--bg) 100%);
+  padding: max(18px, env(safe-area-inset-top, 0px)) 16px 14px;
+  color: #fff;
+}
+.tk-cal-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.tk-cal-month-nav { display: flex; align-items: center; gap: 6px; }
+.tk-cal-month-title { font-size: 24px; font-weight: 700; }
+.tk-m-arrow-light { border: none; background: transparent; color: rgba(255, 255, 255, 0.78); font-size: 22px; cursor: pointer; padding: 0 4px; }
+.tk-cal-summary { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+.tk-cal-count { font-size: 11px; color: rgba(255, 255, 255, 0.72); }
+.tk-cal-big { font-size: 28px; font-weight: 800; }
+.tk-cal-big small { font-size: 16px; font-weight: 600; }
+.tk-cal-pending { font-size: 12px; color: rgba(255, 255, 255, 0.8); }
+
+.tk-cal-card {
+  background: rgba(248, 250, 252, 0.92);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  padding: 12px 10px 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+  color: #334155;
+}
+.tk-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+.tk-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.tk-cal-cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: none;
+  background: rgba(226, 232, 240, 0.65);
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.tk-cal-cell.is-blank { background: transparent; cursor: default; }
+.tk-cal-cell.has-icon {
+  background: #ffffff;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+}
+.tk-cal-cell.is-selected {
+  outline: 2px solid var(--primary);
+}
+.tk-cal-sticker { font-size: 20px; line-height: 1; }
+.tk-cal-num { font-size: 12px; font-weight: 500; }
+.tk-today-bar {
+  position: absolute;
+  bottom: 3px;
+  width: 14px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #ef4444;
+}
+
+.tk-cal-list-wrap { padding: 0 14px; display: flex; flex-direction: column; gap: 10px; }
+.tk-cal-list-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-sub); padding: 0 2px; }
+
+/* ── 图 2 同款：左右撕裂缺口双联票根账单卡 + 复古圆形已扣印章 ── */
+.tk-ticket-card {
+  margin: 0 14px;
+  display: flex;
+  background: var(--bg-card);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  cursor: pointer;
+}
+.tk-cal-list-wrap .tk-ticket-card { margin: 0; }
+.tk-ticket-left {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 12px;
+  border-right: 1.5px dashed var(--border);
+}
+.tk-ticket-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.tk-ticket-info { flex: 1; min-width: 0; }
+.tk-ticket-title { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-ticket-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-sub); margin-top: 3px; }
+.tk-ticket-acc-tag {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+}
+
+/* 复古倾斜圆形「已扣」印章 */
+.tk-stamp {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(180, 83, 128, 0.52);
+  color: rgba(180, 83, 128, 0.72);
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-16deg);
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 2px rgba(180, 83, 128, 0.14);
+}
+.tk-stamp.is-pending {
+  border-color: rgba(245, 158, 11, 0.55);
+  color: rgba(217, 119, 6, 0.85);
+  box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.12);
+}
+
+/* 右联副券 */
+.tk-ticket-stub {
+  width: 108px;
+  background: rgba(148, 163, 184, 0.10);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px;
+  flex-shrink: 0;
+}
+.tk-ticket-stub.is-paid-stub {
+  background: rgba(147, 197, 253, 0.18);
+}
+.tk-stub-amount { font-size: 16px; font-weight: 800; color: var(--text); }
+.tk-stub-sub { font-size: 10px; color: var(--text-sub); margin-top: 2px; }
+
+
+/* =====================================================================
+   彻底修复 #page-ledger 全屏不透明覆盖 + 1:1 复刻图 1 图标月历 & 撕裂票根 & 底部胶囊
+   ===================================================================== */
+
+#page-ledger {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 55 !important;
+  background: #f4f4f6 !important;
+  display: block !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 0 0 max(100px, calc(100px + env(safe-area-inset-bottom, 0px))) 0 !important;
+}
+#page-ledger:not(.active) {
+  display: none !important;
+}
+[data-theme="dark"] #page-ledger {
+  background: #111318 !important;
+}
+
+/* 图 1 同款深雾灰渐变顶栏 */
+.tk-hero-slate {
+  background: linear-gradient(180deg, #1f2228 0%, #3a404a 52%, #7d838e 78%, #f4f4f6 100%) !important;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 16px 16px !important;
+}
+[data-theme="dark"] .tk-hero-slate {
+  background: linear-gradient(180deg, #0d0f13 0%, #232730 58%, #111318 100%) !important;
+}
+
+/* 图 1 同款柔和磨砂月历大卡 */
+.tk-cal-card {
+  background: rgba(242, 243, 246, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: 26px !important;
+  padding: 14px 12px 16px !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12) !important;
+}
+.tk-cal-cell {
+  border-radius: 13px !important;
+  background: rgba(203, 213, 225, 0.52) !important;
+  color: #334155 !important;
+}
+.tk-cal-cell.has-icon {
+  background: #ffffff !important;
+  box-shadow: 0 5px 12px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* 图 1 同款双联票根上下半圆撕裂缺口 */
+.tk-ticket-card {
+  position: relative !important;
+  background: #ffffff !important;
+  border: none !important;
+  border-radius: 18px !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important;
+  overflow: visible !important;
+}
+[data-theme="dark"] .tk-ticket-card {
+  background: #1c1f26 !important;
+}
+.tk-ticket-left {
+  border-radius: 18px 0 0 18px;
+  border-right: 1.5px dashed rgba(148, 163, 184, 0.35) !important;
+}
+.tk-ticket-stub {
+  border-radius: 0 18px 18px 0;
+  width: 112px !important;
+  background: rgba(226, 232, 240, 0.45) !important;
+}
+.tk-ticket-stub.is-paid-stub {
+  background: linear-gradient(135deg, rgba(219, 234, 254, 0.75), rgba(224, 231, 255, 0.75)) !important;
+}
+.tk-ticket-notch-top,
+.tk-ticket-notch-bottom {
+  position: absolute;
+  right: 105px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f4f4f6;
+  z-index: 4;
+  pointer-events: none;
+}
+[data-theme="dark"] .tk-ticket-notch-top,
+[data-theme="dark"] .tk-ticket-notch-bottom {
+  background: #111318;
+}
+.tk-ticket-notch-top { top: -7px; }
+.tk-ticket-notch-bottom { bottom: -7px; }
+
+/* 图 1 同款底部悬浮白玻璃胶囊：严格图标在上、文字在下，去掉右侧多余挤压按钮 */
+@media (max-width: 768px) {
+  #nav-bar {
+    left: 16px !important;
+    right: 16px !important;
+    bottom: max(14px, calc(10px + env(safe-area-inset-bottom, 0px))) !important;
+    height: 62px !important;
+    padding: 5px 8px !important;
+    border-radius: 31px !important;
+    background: rgba(255, 255, 255, 0.84) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12) !important;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important;
+    will-change: transform, opacity;
+  }
+  #nav-bar.nav-hidden {
+    transform: translate3d(0, calc(100% + 44px), 0) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  [data-theme="dark"] #nav-bar {
+    background: rgba(28, 31, 38, 0.86) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  .nav-actions {
+    display: none !important;
+  }
+  .nav-tabs {
+    width: 100% !important;
+    gap: 4px !important;
+  }
+  .nav-tab {
+    flex: 1 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    height: 52px !important;
+    padding: 4px 0 !important;
+    border-radius: 26px !important;
+  }
+  .nav-tab .nav-icon {
+    font-size: 19px !important;
+    line-height: 1.1 !important;
+  }
+  .nav-tab .nav-label {
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+  }
+  .nav-tab.active {
+    background: rgba(59, 130, 246, 0.12) !important;
+    color: #2563eb !important;
+    box-shadow: none !important;
+  }
+  .nav-tab.active .nav-label {
+    color: #2563eb !important;
+    font-weight: 600 !important;
+  }
+}
+
+
+/* =====================================================================
+   全局视觉统一：资产 / 分析 / 设置 三页全面对齐第一页（图 1 高级灰白票根美学）
+   去除抹茶绿底色，统一为高级柔雾灰白 + 纯白圆角大卡片 + 极简深灰/科技蓝强调
+   ===================================================================== */
+
+:root,
+[data-color-theme="matcha"],
+[data-color-theme="sky"],
+[data-color-theme="berry"],
+[data-color-theme="peach"],
+[data-color-theme="tangerine"] {
+  --bg: #f4f4f6 !important;
+  --bg-page: #f4f4f6 !important;
+  --bg-card: #ffffff !important;
+  --bg-card-hover: #fafafa !important;
+  --bg-input: #eceef2 !important;
+  --text: #18181b !important;
+  --text-sub: #71717a !important;
+  --border: rgba(15, 23, 42, 0.07) !important;
+  --primary: #2563eb !important;
+  --primary-hover: #1d4ed8 !important;
+  --primary-soft: rgba(37, 99, 235, 0.10) !important;
+  --nav-active-color: #2563eb !important;
+  --nav-active-glow: none !important;
+  --shadow: 0 6px 18px rgba(15, 23, 42, 0.05) !important;
+  --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.10) !important;
+}
+
+[data-theme="dark"],
+[data-theme="dark"][data-color-theme="matcha"] {
+  --bg: #111318 !important;
+  --bg-page: #111318 !important;
+  --bg-card: #1c1f26 !important;
+  --bg-card-hover: #232730 !important;
+  --bg-input: #262a34 !important;
+  --text: #f4f4f5 !important;
+  --text-sub: #a1a1aa !important;
+  --border: rgba(255, 255, 255, 0.08) !important;
+  --primary: #3b82f6 !important;
+  --primary-soft: rgba(59, 130, 246, 0.18) !important;
+  --nav-active-color: #60a5fa !important;
+}
+
+/* 去除原版背景绿色光斑渐变，统一干净高级灰白底 */
+body {
+  background: var(--bg) !important;
+  background-image: none !important;
+}
+body::before,
+body::after {
+  display: none !important;
+}
+
+/* 资产页 / 分析页 / 设置页顶部统一深雾渐变头衬托，与第一页无缝衔接 */
+#page-home,
+#page-analytics,
+#page-settings {
+  background: linear-gradient(180deg, rgba(31, 34, 40, 0.09) 0%, var(--bg) 170px, var(--bg) 100%) !important;
+}
+[data-theme="dark"] #page-home,
+[data-theme="dark"] #page-analytics,
+[data-theme="dark"] #page-settings {
+  background: linear-gradient(180deg, #1b1f27 0%, #111318 180px, #111318 100%) !important;
+}
+
+/* 统一资产页、分析页、设置页卡片圆角与柔和投影（与第一页票根卡一致） */
+.stat-card,
+.item-card,
+.kpi-card,
+.insight-card,
+.chart-card,
+.settings-section,
+.empty-state {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05) !important;
+}
+
+#filter-input,
+#filter-bar select,
+.multi-select-btn,
+.webdav-input,
+.smart-mode-select {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+}
+
+.btn-primary {
+  background: #1f2228 !important;
+  color: #ffffff !important;
+  border-color: #1f2228 !important;
+  border-radius: 14px !important;
+}
+[data-theme="dark"] .btn-primary {
+  background: #3b82f6 !important;
+  border-color: #3b82f6 !important;
+}
+.btn-secondary {
+  border-radius: 14px !important;
+}
+.fab {
+  background: #1f2228 !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24) !important;
+}
+
+
+/* =====================================================================
+   修复分析/设置页透出资产页 + 透明镂空票根缺口 + 大扇形延伸至屏幕外 + 可拖动刻度尺
+   ===================================================================== */
+
+/* 1. 彻底根治分析/设置页透出底层资产页：非激活态严格 display:none，且全部实色背景 */
+#page-home:not(.active) {
+  display: none !important;
+}
+#page-analytics,
+#page-settings {
+  background: linear-gradient(180deg, #e5e7ec 0%, #f4f4f6 150px, #f4f4f6 100%) !important;
+  z-index: 60 !important;
+}
+[data-theme="dark"] #page-analytics,
+[data-theme="dark"] #page-settings {
+  background: linear-gradient(180deg, #1b1f27 0%, #111318 160px, #111318 100%) !important;
+}
+
+/* 2. Tab 2「概览」独立全屏覆盖层 */
+#page-overview {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 56 !important;
+  background: #f4f4f6 !important;
+  display: block !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 0 0 max(100px, calc(100px + env(safe-area-inset-bottom, 0px))) 0 !important;
+}
+#page-overview:not(.active) {
+  display: none !important;
+}
+[data-theme="dark"] #page-overview {
+  background: #111318 !important;
+}
+
+/* 3. 大张力分散扇形票根（延伸至左右屏幕外）+ 真正透明镂空半圆缺口 */
+.tk-fan-stage {
+  position: relative !important;
+  width: 100vw !important;
+  margin-left: -16px !important;
+  height: 236px !important;
+  overflow: hidden !important;
+  touch-action: pan-y !important;
+  user-select: none !important;
+}
+.tk-fan-card {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  margin-left: -86px;
+  width: 172px;
+  height: 204px;
+  border-radius: 18px;
+  color: #1f2937;
+  padding: 16px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 14px 30px rgba(40, 18, 8, 0.24);
+  transform-origin: center 135%;
+  will-change: transform, opacity;
+  cursor: grab;
+  /* 真正透明镂空左右半圆缺口（绝不再出现突兀实心棕色圆点） */
+  -webkit-mask-image:
+    radial-gradient(circle 8px at 0% 58%, transparent 7.5px, #000 8px),
+    radial-gradient(circle 8px at 100% 58%, transparent 7.5px, #000 8px);
+  -webkit-mask-composite: destination-in;
+  mask-image:
+    radial-gradient(circle 8px at 0% 58%, transparent 7.5px, #000 8px),
+    radial-gradient(circle 8px at 100% 58%, transparent 7.5px, #000 8px);
+  mask-composite: intersect;
+}
+.tk-fan-card:active { cursor: grabbing; }
+
+/* 4. 列表双联票根也采用真正透明镂空上下缺口（彻底去掉假实心圆点） */
+.tk-ticket-card {
+  overflow: hidden !important;
+  -webkit-mask-image:
+    radial-gradient(circle 7px at calc(100% - 112px) 0%, transparent 6.5px, #000 7px),
+    radial-gradient(circle 7px at calc(100% - 112px) 100%, transparent 6.5px, #000 7px);
+  -webkit-mask-composite: destination-in;
+  mask-image:
+    radial-gradient(circle 7px at calc(100% - 112px) 0%, transparent 6.5px, #000 7px),
+    radial-gradient(circle 7px at calc(100% - 112px) 100%, transparent 6.5px, #000 7px);
+  mask-composite: intersect;
+}
+
+/* 5. 可拖动时间刻度尺（拖动下方刻度尺，上方扇形实时跟随） */
+.tk-ruler-interactive {
+  position: relative;
+  width: 100vw;
+  margin-left: -16px;
+  padding: 12px 0 4px;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.tk-ruler-interactive:active { cursor: grabbing; }
+.tk-ruler-needle {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.5px;
+  height: 20px;
+  background: #ef4444;
+  border-radius: 2px;
+  z-index: 5;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+}
+.tk-ruler-strip {
+  display: flex;
+  align-items: flex-start;
+  padding-left: calc(50% - 32px);
+  will-change: transform;
+}
+.tk-ruler-slot {
+  flex: 0 0 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.tk-ruler-subticks {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 6px;
+  height: 12px;
+}
+.tk-ruler-subticks i {
+  display: block;
+  width: 1px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.tk-ruler-subticks i.is-major {
+  height: 11px;
+  width: 1.5px;
+  background: rgba(255, 255, 255, 0.72);
+}
+.tk-ruler-day {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.tk-ruler-slot.is-active .tk-ruler-day {
+  color: #ffffff;
+  font-weight: 800;
+  transform: scale(1.18);
+}
+.tk-ruler-drag-tip {
+  text-align: center;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: 4px;
+}
+
+/* =====================================================================
+   概览页银行卡/钱包账户头部与编辑弹窗
+   ===================================================================== */
+.tk-wallet-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0 10px;
+}
+.tk-wallet-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.tk-wallet-add-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.tk-wallet-custom {
+  color: #ffffff !important;
+  position: relative;
+}
+.tk-wallet-custom .tk-wallet-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tk-wallet-custom .tk-wallet-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tk-wallet-edit-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.tk-wallet-custom .tk-wallet-sub {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.acc-sheet-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.acc-sheet {
+  width: 100%;
+  max-width: 500px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  color: var(--text);
+  border-radius: 24px 24px 0 0;
+  padding: 18px 18px max(22px, env(safe-area-inset-bottom, 22px));
+  box-shadow: 0 -10px 34px rgba(15, 23, 42, 0.18);
+}
+.acc-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.acc-sheet-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.acc-preview-card {
+  border-radius: 18px;
+  padding: 14px 16px;
+  color: #ffffff;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+}
+.acc-form-row {
+  margin-bottom: 12px;
+}
+.acc-form-row label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sub);
+  margin-bottom: 6px;
+}
+.acc-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+.acc-input:focus {
+  border-color: var(--primary);
+}
+.acc-type-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acc-type-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.acc-type-pill.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+.acc-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.acc-emoji-btn {
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  font-size: 18px;
+  cursor: pointer;
+}
+.acc-emoji-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.acc-color-grid {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.acc-color-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.acc-color-dot.active {
+  border-color: var(--text);
+  transform: scale(1.12);
+}
+.acc-sheet-footer {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.acc-btn-ghost {
+  width: 100%;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.acc-footer-actions {
+  display: flex;
+  gap: 10px;
+}
+.acc-btn-danger {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: none;
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.acc-btn-primary {
+  flex: 1;
+  height: 44px;
+  border-radius: 14px;
+  border: none;
+  background: #1f2228;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+[data-theme="dark"] .acc-btn-primary {
+  background: #3b82f6;
+}
+
+/* =====================================================================
+   鸿蒙物理弹簧动效系统（GPU 独立合成层 · 一镜到底 · 杜绝突兀弹窗）
+   ===================================================================== */
+
+/* 1. 底部弹窗（记账计算器 & 银行卡编辑）：柔和毛玻璃淡入 + 鸿蒙阻尼弹簧滑出/收起 */
+.ledger-sheet-mask,
+.acc-sheet-mask {
+  opacity: 0;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: opacity;
+}
+.ledger-sheet-mask.is-open,
+.acc-sheet-mask.is-open {
+  opacity: 1;
+}
+.ledger-sheet-mask.is-closing,
+.acc-sheet-mask.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ledger-sheet,
+.acc-sheet {
+  transform: translate3d(0, 100%, 0) scale(0.98);
+  opacity: 0.6;
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1.04, 0.36, 1),
+    opacity 0.24s ease !important;
+  will-change: transform, opacity;
+}
+.ledger-sheet-mask.is-open .ledger-sheet,
+.acc-sheet-mask.is-open .acc-sheet {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+.ledger-sheet-mask.is-closing .ledger-sheet,
+.acc-sheet-mask.is-closing .acc-sheet {
+  transform: translate3d(0, 100%, 0) scale(0.98);
+  opacity: 0;
+  transition:
+    transform 0.22s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.18s ease !important;
+}
+
+/* 2. 全应用通用弹窗（详情/设置/确认框）：居中弹簧缩放弹出 */
+.modal-overlay,
+.confirm-overlay {
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.modal-overlay.show .modal-dialog,
+.modal-overlay.show .modal,
+.confirm-overlay.show .confirm-box {
+  animation: hmDialogSpringIn 0.34s cubic-bezier(0.22, 1.06, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes hmDialogSpringIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* 3. 4 个主页面 Tab 切换：GPU 硬件加速微位移 + 缩放淡入 */
+@keyframes hmPageSlideRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0) scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes hmPageSlideLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0) scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+#page-ledger.page-slide-right,
+#page-overview.page-slide-right,
+#page-analytics.page-slide-right,
+#page-settings.page-slide-right {
+  animation: hmPageSlideRight 0.30s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  will-change: transform, opacity;
+}
+#page-ledger.page-slide-left,
+#page-overview.page-slide-left,
+#page-analytics.page-slide-left,
+#page-settings.page-slide-left {
+  animation: hmPageSlideLeft 0.30s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  will-change: transform, opacity;
+}
+
+/* 4. 票根列表交错渐入上浮（切月/选日时层次感拉满） */
+@keyframes hmTicketStaggerIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.tk-stagger-in {
+  animation: hmTicketStaggerIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+/* 5. 全局物理按压回弹反馈（按下微缩，松手弹簧回弹） */
+.tk-ticket-card,
+.tk-wallet-card,
+.tk-cal-cell,
+.tk-glass-circle,
+.tk-wallet-add-btn,
+.nav-tab,
+.ledger-key,
+.ledger-cat-btn,
+.ledger-pill,
+.acc-type-pill,
+.acc-emoji-btn,
+.acc-color-dot,
+.acc-btn-primary,
+.acc-btn-danger,
+.acc-btn-ghost,
+.btn-primary,
+.btn-secondary {
+  transition:
+    transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    box-shadow 0.22s ease,
+    opacity 0.2s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.tk-ticket-card:active,
+.tk-wallet-card:active {
+  transform: scale(0.97) !important;
+}
+.tk-cal-cell:active,
+.tk-glass-circle:active,
+.tk-wallet-add-btn:active,
+.nav-tab:active,
+.ledger-cat-btn:active,
+.ledger-pill:active,
+.acc-type-pill:active,
+.acc-emoji-btn:active,
+.acc-btn-primary:active,
+.acc-btn-danger:active,
+.acc-btn-ghost:active,
+.btn-primary:active,
+.btn-secondary:active {
+  transform: scale(0.93) !important;
+}
+.ledger-key:active {
+  transform: scale(0.90) !important;
+}
+
+/* 6. Toast 提示条也改为弹性上浮渐显 */
+.toast {
+  transition:
+    transform 0.30s cubic-bezier(0.22, 1.08, 0.36, 1),
+    opacity 0.22s ease !important;
+}
+
+/* 7. 底部导航栏弹簧滑块（切 Tab 时平滑滑行 + 图标弹性轻跳） */
+@media (max-width: 768px) {
+  .nav-tabs {
+    position: relative !important;
+  }
+  .nav-active-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 52px;
+    border-radius: 26px;
+    background: rgba(59, 130, 246, 0.13);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    will-change: transform, width;
+  }
+  [data-theme="dark"] .nav-active-pill {
+    background: rgba(96, 165, 250, 0.20);
+  }
+  .nav-tab {
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
+  }
+  .nav-tab.active {
+    background: transparent !important;
+  }
+  .nav-tab.active .nav-icon {
+    animation: hmNavIconPop 0.36s cubic-bezier(0.22, 1.18, 0.36, 1) both;
+  }
+}
+@keyframes hmNavIconPop {
+  0% { transform: scale(0.84) translateY(2px); }
+  55% { transform: scale(1.12) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* 8. 底部弹窗顶部拖动手柄 + 预览卡片平滑渐变过渡 */
+.sheet-drag-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.45);
+  margin: -4px auto 12px;
+}
+.acc-preview-card {
+  transition: background 0.35s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 9. 切月方向滑动 + 日历选中弹跳 + 刻度尺标题切换 + 计算器数字轻跳 */
+@keyframes hmSlideFromRight {
+  0% { opacity: 0; transform: translate3d(26px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes hmSlideFromLeft {
+  0% { opacity: 0; transform: translate3d(-26px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.hm-slide-from-right {
+  animation: hmSlideFromRight 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hm-slide-from-left {
+  animation: hmSlideFromLeft 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hmTickText {
+  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.hm-tick-text {
+  animation: hmTickText 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hmNumPop {
+  0% { transform: scale(0.95); opacity: 0.85; }
+  60% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.hm-num-pop {
+  animation: hmNumPop 0.18s cubic-bezier(0.22, 1.12, 0.36, 1) both;
+}
+
+@keyframes hmFadeIn {
+  0% { opacity: 0; transform: translate3d(0, 6px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.hm-fade-in {
+  animation: hmFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tk-cal-cell.is-selected {
+  animation: hmCalSelectPop 0.28s cubic-bezier(0.22, 1.16, 0.36, 1) both;
+}
+@keyframes hmCalSelectPop {
+  0% { transform: scale(0.88); }
+  60% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+.tk-split-paid {
+  transition: width 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 10. 概览页下半区、分析页卡片、设置页分区丝滑渐入 */
+#page-overview.active .tk-overview-panel {
+  animation: hmFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#page-analytics.active .kpi-card,
+#page-analytics.active .insight-card,
+#page-analytics.active .chart-card,
+#page-settings.active .settings-section {
+  animation: hmTicketStaggerIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#page-analytics.active .kpi-card:nth-child(2),
+#page-settings.active .settings-section:nth-child(2) { animation-delay: 40ms; }
+#page-analytics.active .kpi-card:nth-child(3),
+#page-settings.active .settings-section:nth-child(3) { animation-delay: 80ms; }
+#page-analytics.active .kpi-card:nth-child(4),
+#page-settings.active .settings-section:nth-child(4) { animation-delay: 120ms; }
+#monthly-drilldown {
+  animation: hmFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

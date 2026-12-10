@@ -1,15 +1,20 @@
 import { common } from '@kit.AbilityKit';
 import { webview } from '@kit.ArkWeb';
 import { fileIo, picker } from '@kit.CoreFileKit';
+import { http } from '@kit.NetworkKit';
 import { util } from '@kit.ArkTS';
+import { curves } from '@kit.ArkUI';
+import { vibrator } from '@kit.SensorServiceKit';
 
 const VIRTUAL_HOST = 'https://dailycost.local/';
 
-class HarmonyFileExportBridge {
+class HarmonyNativeBridge {
   private contextProvider: () => common.Context;
+  private webController: webview.WebviewController;
 
-  constructor(provider: () => common.Context) {
+  constructor(provider: () => common.Context, controller: webview.WebviewController) {
     this.contextProvider = provider;
+    this.webController = controller;
   }
 
   /**
@@ -39,25 +44,74 @@ class HarmonyFileExportBridge {
       }
     }).catch(() => {});
   }
+
+  /**
+   * 鸿蒙原生免 CORS WebDAV HTTPS 请求代理（支持坚果云 / Alist / Nextcloud）
+   */
+  webDavRequest(reqId: string, method: string, url: string, authHeader: string, body: string): void {
+    const client = http.createHttp();
+    const headers: Record<string, string> = {
+      'Authorization': authHeader
+    };
+    if (body && body.length > 0) {
+      headers['Content-Type'] = 'application/json; charset=utf-8';
+    }
+    let reqMethod = http.RequestMethod.GET;
+    if (method === 'PUT') reqMethod = http.RequestMethod.PUT;
+    else if (method === 'OPTIONS') reqMethod = http.RequestMethod.OPTIONS;
+    else if (method === 'POST') reqMethod = http.RequestMethod.POST;
+
+    client.request(url, {
+      method: reqMethod,
+      header: headers,
+      extraData: method === 'PUT' || method === 'POST' ? body : undefined,
+      expectDataType: http.HttpDataType.STRING,
+      connectTimeout: 10000,
+      readTimeout: 15000
+    }).then((res: http.HttpResponse) => {
+      const respBody = typeof res.result === 'string' ? res.result : '';
+      this.emitWebDavCallback(reqId, res.responseCode, respBody, '');
+    }).catch((err: Error) => {
+      this.emitWebDavCallback(reqId, 0, '', err.message || '网络请求失败');
+    }).finally(() => {
+      client.destroy();
+    });
+  }
+
+  private emitWebDavCallback(reqId: string, status: number, body: string, error: string): void {
+    const js = `window.__onHarmonyWebDavResult && window.__onHarmonyWebDavResult(${JSON.stringify(reqId)}, ${status}, ${JSON.stringify(body)}, ${JSON.stringify(error)})`;
+    this.webController.runJavaScript(js).catch(() => {});
+  }
+
+  /**
+   * 鸿蒙原生线性马达微震反馈（与前端物理弹簧动画同步）
+   */
+  haptic(kind: string): void {
+    try {
+      const effectId = kind === 'confirm' ? 'haptic.effect.sharp' : 'haptic.effect.soft';
+      vibrator.startVibration(
+        { type: 'preset', effectId: effectId, count: 1 },
+        { usage: 'touch' }
+      ).catch(() => {});
+    } catch (_e) {
+      // 忽略不支持震动的设备
+    }
+  }
 }
 
-/**
- * 日耗仓 DailyCost Vault · 华为 Pura 70 鸿蒙手机原版适配容器
- * 1. 虚拟 HTTPS 离线加载原版日耗仓全部代码（零服务器、数据全保存在设备本地）
- * 2. 原生 CoreFileKit 文件选择器接管京东/淘宝/Steam/微信支付宝账单导入
- * 3. 原生文件保存器接管备份 JSON/CSV/长图导出
- * 4. 精准适配 Pura 70 顶部状态栏安全区与侧滑返回手势
- */
 @Entry
 @Component
 struct Index {
   @StorageLink('safeTopPx') safeTopPx: number = 100;
   @StorageLink('safeBottomPx') safeBottomPx: number = 48;
+  @State private webOpacity: number = 0;
+  @State private webScale: number = 0.985;
 
   private webController: webview.WebviewController = new webview.WebviewController();
-  private exportBridge: HarmonyFileExportBridge = new HarmonyFileExportBridge(() => {
-    return this.getUIContext().getHostContext() as common.Context;
-  });
+  private nativeBridge: HarmonyNativeBridge = new HarmonyNativeBridge(
+    () => this.getUIContext().getHostContext() as common.Context,
+    this.webController
+  );
 
   private getMimeType(filePath: string): string {
     const lower = filePath.toLowerCase();
@@ -92,9 +146,6 @@ struct Index {
     }
   }
 
-  /**
-   * 将用户通过系统文件选择器挑选的 URI 拷贝到应用沙箱 cache 目录，供 WebView <input type="file"> 读取
-   */
   private copySelectedUrisToCache(uris: string[]): string[] {
     const ctx = this.getUIContext().getHostContext() as common.Context;
     const cacheDir = ctx.cacheDir;
@@ -131,20 +182,37 @@ struct Index {
 
   build() {
     Column() {
-      Web({ src: `${VIRTUAL_HOST}index.html`, controller: this.webController })
+      Web({
+        src: `${VIRTUAL_HOST}index.html`,
+        controller: this.webController,
+        renderMode: RenderMode.ASYNC_RENDER
+      })
         .width('100%')
         .layoutWeight(1)
-        .backgroundColor('#F8FAFC')
+        .backgroundColor('#F4F4F6')
+        .opacity(this.webOpacity)
+        .scale({ x: this.webScale, y: this.webScale })
+        .overScrollMode(OverScrollMode.ALWAYS)
         .javaScriptAccess(true)
         .domStorageAccess(true)
         .fileAccess(true)
         .databaseAccess(true)
         .mixedMode(MixedMode.Compatible)
         .javaScriptProxy({
-          object: this.exportBridge,
+          object: this.nativeBridge,
           name: 'harmonyBridge',
-          methodList: ['saveExportFile'],
+          methodList: ['saveExportFile', 'webDavRequest', 'haptic'],
           controller: this.webController
+        })
+        .onPageEnd(() => {
+          if (this.webOpacity < 1) {
+            this.getUIContext().animateTo({
+              curve: curves.interpolatingSpring(0, 1, 228, 30)
+            }, () => {
+              this.webOpacity = 1;
+              this.webScale = 1;
+            });
+          }
         })
         .onInterceptRequest((event) => {
           if (!event) {
@@ -193,8 +261,8 @@ struct Index {
     .height('100%')
     .backgroundColor('#F8FAFC')
     .padding({
-      top: px2vp(this.safeTopPx),
-      bottom: px2vp(this.safeBottomPx)
+      top: this.getUIContext().px2vp(this.safeTopPx),
+      bottom: this.getUIContext().px2vp(this.safeBottomPx)
     })
   }
 }

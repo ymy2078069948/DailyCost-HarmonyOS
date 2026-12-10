@@ -161,6 +161,7 @@ export function initNavigation() {
       // 更新 tab 激活状态
       tabs.forEach(t => t.classList.remove("active"));
       tab.classList.add("active");
+      moveNavPill(tab, true);
 
       // 若目标页就是正在滑出的页面（快速切回）：取消其待清理状态，
       // 避免后续 animationend/超时误删它的 active
@@ -190,6 +191,10 @@ export function initNavigation() {
       }
 
       _currentTabIndex = targetIdx;
+      document.getElementById("nav-bar")?.classList.remove("nav-hidden");
+      try {
+        (window as unknown as { harmonyBridge?: { haptic?: (k: string) => void } }).harmonyBridge?.haptic?.("soft");
+      } catch { /* ignore */ }
 
       if (target === "home") {
         // 数据已加载且无变更时跳过重新请求，避免移动端卡顿/闪烁
@@ -204,6 +209,59 @@ export function initNavigation() {
       }
     });
   });
+
+  // ── 底部导航栏弹簧滑块（跟随激活 Tab 丝滑滑动） ──────────
+  const navPill = document.getElementById("nav-active-pill");
+  const moveNavPill = (activeEl: Element | null, animate: boolean) => {
+    if (!navPill || !activeEl) return;
+    const el = activeEl as HTMLElement;
+    const w = el.offsetWidth;
+    const x = el.offsetLeft;
+    if (w <= 0) return;
+    navPill.style.transition = animate
+      ? "transform 0.36s cubic-bezier(0.22, 1.08, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease"
+      : "none";
+    navPill.style.width = `${w}px`;
+    navPill.style.transform = `translate3d(${x}px, 0, 0)`;
+    navPill.style.opacity = "1";
+  };
+  requestAnimationFrame(() => moveNavPill(document.querySelector(".nav-tab.active"), false));
+  window.addEventListener("resize", () => moveNavPill(document.querySelector(".nav-tab.active"), false));
+
+  // ── 移动端向下滚动自动收起底部导航栏，向上滚动/回顶自动展开 ──
+  const navBar = document.getElementById("nav-bar");
+  if (navBar) {
+    const lastTopMap = new WeakMap<EventTarget, number>();
+    const handleScroll = (target: EventTarget, curTop: number) => {
+      if (window.innerWidth > 768) {
+        navBar.classList.remove("nav-hidden");
+        return;
+      }
+      const prevTop = lastTopMap.get(target) ?? curTop;
+      if (curTop <= 24) {
+        navBar.classList.remove("nav-hidden");
+        lastTopMap.set(target, Math.max(0, curTop));
+        return;
+      }
+      const delta = curTop - prevTop;
+      if (delta > 10 && curTop > 48) {
+        navBar.classList.add("nav-hidden");
+        lastTopMap.set(target, curTop);
+      } else if (delta < -8) {
+        navBar.classList.remove("nav-hidden");
+        lastTopMap.set(target, curTop);
+      }
+    };
+
+    const pageIds = ["page-ledger", "page-overview", "page-analytics", "page-settings", "page-home"];
+    pageIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("scroll", () => handleScroll(el, el.scrollTop), { passive: true });
+      }
+    });
+    window.addEventListener("scroll", () => handleScroll(window, window.scrollY || document.documentElement.scrollTop), { passive: true });
+  }
 
   // ── 注册数据变更监听：数据变更后自动刷新 ──────────
   onDataChange(() => {

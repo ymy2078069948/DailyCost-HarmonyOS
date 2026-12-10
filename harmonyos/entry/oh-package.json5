@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "日耗仓 DailyCost Vault 鸿蒙主模块",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {}
+}

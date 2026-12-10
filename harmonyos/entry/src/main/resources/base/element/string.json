@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "日耗仓 DailyCost Vault 鸿蒙手机版"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "日耗仓主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "日耗仓"
+    },
+    {
+      "name": "perm_internet_reason",
+      "value": "用于应用内加载可选网络资源或汇率"
+    }
+  ]
+}

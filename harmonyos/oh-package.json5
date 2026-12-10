@@ -1,0 +1,9 @@
+{
+  "modelVersion": "5.0.0",
+  "description": "日耗仓 DailyCost Vault 鸿蒙手机版（华为 Pura 70 适配）",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hypium": "1.0.21",
+    "@ohos/hamock": "1.0.0"
+  }
+}

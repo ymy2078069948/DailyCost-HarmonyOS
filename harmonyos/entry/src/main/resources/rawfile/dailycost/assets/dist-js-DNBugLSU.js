@@ -1,0 +1,1 @@
+import{q as e}from"./index-BA_YnFVi.js";async function t(){await e(`plugin:process|restart`)}export{t as relaunch};
